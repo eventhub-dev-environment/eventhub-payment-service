@@ -5,6 +5,7 @@ import com.eventhub.payment_service.infrastructure.adapter.out.booking.BookingSe
 import com.eventhub.payment_service.infrastructure.adapter.out.booking.BookingServiceClient.BookingDetails;
 import com.eventhub.payment_service.domain.exception.StripeCheckoutException;
 import com.eventhub.payment_service.domain.model.CheckoutAttempt;
+import com.eventhub.payment_service.domain.model.CopMoney;
 import com.eventhub.payment_service.domain.model.CheckoutAttemptStatus;
 import com.eventhub.payment_service.domain.model.StripeCheckoutSession;
 import com.eventhub.payment_service.domain.port.out.StripeCheckoutPort;
@@ -43,7 +44,7 @@ public class StripeCheckoutService implements CreateStripeCheckoutSessionUseCase
         ensureStripeConfiguration();
         BookingDetails booking = bookingServiceClient.getBooking(bookingId, userId, userRoles);
         validateBooking(booking, userId);
-        long amount = toStripeMinorUnits(booking.totalPrice());
+        long amount = toMinorUnits(booking.totalPrice());
         CheckoutAttempt attempt;
         try {
             attempt = checkoutAttemptService.acquire(
@@ -113,9 +114,9 @@ public class StripeCheckoutService implements CreateStripeCheckoutSessionUseCase
         }
     }
 
-    private long toStripeMinorUnits(BigDecimal amount) {
+    private long toMinorUnits(BigDecimal amount) {
         try {
-            return amount.stripTrailingZeros().longValueExact();
+            return CopMoney.toMinorUnits(amount);
         } catch (ArithmeticException exception) {
             throw new ResponseStatusException(
                     HttpStatus.UNPROCESSABLE_ENTITY,

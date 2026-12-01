@@ -32,7 +32,7 @@ class StripeCheckoutServiceTest {
                 .thenReturn(new BookingDetails(
                         "booking-123",
                         "user-123",
-                        new BigDecimal("125000.50"),
+                        new BigDecimal("125000.505"),
                         "PENDING_PAYMENT",
                         LocalDateTime.now().plusMinutes(5),
                         true));
@@ -92,7 +92,7 @@ class StripeCheckoutServiceTest {
         when(bookingClient.getBooking("booking-123", "user-123", "CUSTOMER"))
                 .thenReturn(validBooking(expiresAt));
         when(attemptService.acquire(
-                eq("booking-123"), eq(125000L), eq("COP"), eq("https://example.test/success"),
+                eq("booking-123"), eq(12_500_000L), eq("COP"), eq("https://example.test/success"),
                 eq("https://example.test/cancel"), any(LocalDateTime.class)))
                 .thenReturn(CheckoutAttempt.builder()
                         .id("attempt-1")
@@ -131,7 +131,7 @@ class StripeCheckoutServiceTest {
         when(bookingClient.getBooking("booking-123", "user-123", "CUSTOMER"))
                 .thenReturn(validBooking(expiresAt));
         when(attemptService.acquire(
-                eq("booking-123"), eq(125000L), eq("COP"), eq("https://example.test/success"),
+                eq("booking-123"), eq(12_500_000L), eq("COP"), eq("https://example.test/success"),
                 eq("https://example.test/cancel"), any(LocalDateTime.class)))
                 .thenReturn(creating);
         when(stripeCheckoutPort.createSession(creating))
@@ -156,7 +156,7 @@ class StripeCheckoutServiceTest {
         when(bookingClient.getBooking("booking-123", "user-123", "CUSTOMER"))
                 .thenReturn(validBooking(LocalDateTime.now().plusMinutes(5)));
         when(attemptService.acquire(
-                eq("booking-123"), eq(125000L), eq("COP"), eq("https://example.test/success"),
+                eq("booking-123"), eq(12_500_000L), eq("COP"), eq("https://example.test/success"),
                 eq("https://example.test/cancel"), any(LocalDateTime.class)))
                 .thenReturn(CheckoutAttempt.builder()
                         .id("attempt-1")

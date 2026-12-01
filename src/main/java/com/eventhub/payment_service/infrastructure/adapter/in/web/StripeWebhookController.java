@@ -1,5 +1,6 @@
 package com.eventhub.payment_service.infrastructure.adapter.in.web;
 
+import com.eventhub.payment_service.domain.model.CopMoney;
 import com.eventhub.payment_service.domain.model.PaymentProvider;
 import com.eventhub.payment_service.domain.model.PaymentStatus;
 import com.eventhub.payment_service.domain.port.in.ProcessWebhookUseCase;
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -161,7 +161,7 @@ public class StripeWebhookController {
                 transactionId,
                 eventId,
                 PaymentProvider.STRIPE,
-                BigDecimal.valueOf(stripeAmount),
+                CopMoney.toPesos(stripeAmount),
                 currency.toUpperCase(Locale.ROOT),
                 status,
                 sha256(rawBody));
@@ -187,7 +187,7 @@ public class StripeWebhookController {
                 transactionId,
                 eventId,
                 PaymentProvider.STRIPE,
-                BigDecimal.valueOf(amountNode.longValue()),
+                CopMoney.toPesos(amountNode.longValue()),
                 currency.toUpperCase(Locale.ROOT),
                 PaymentStatus.APPROVED,
                 sha256(rawBody));

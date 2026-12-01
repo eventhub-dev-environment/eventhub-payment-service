@@ -24,6 +24,23 @@ import static org.mockito.Mockito.when;
 class CheckoutAttemptServiceTest {
 
     @Test
+    void refreshesACreatingAttemptThatNeverReachedStripe() {
+        CheckoutAttemptRepositoryPort repository = mock(CheckoutAttemptRepositoryPort.class);
+        CheckoutAttempt creating = attempt("attempt-1", CheckoutAttemptStatus.CREATING);
+        when(repository.findActiveByBookingIdForUpdate("booking-123")).thenReturn(Optional.of(creating));
+        when(repository.save(creating)).thenReturn(creating);
+        CheckoutAttemptService service = service(repository);
+
+        CheckoutAttempt acquired = service.acquire(
+                "booking-123", 8_500_000, "COP", "https://example.test/success-new",
+                "https://example.test/cancel-new", LocalDateTime.now().plusMinutes(5));
+
+        assertThat(acquired.getAmountMinor()).isEqualTo(8_500_000L);
+        assertThat(acquired.getSuccessUrl()).isEqualTo("https://example.test/success-new");
+        verify(repository).save(creating);
+    }
+
+    @Test
     void reusesTheActiveAttemptInsteadOfOpeningAConcurrentOne() {
         CheckoutAttemptRepositoryPort repository = mock(CheckoutAttemptRepositoryPort.class);
         CheckoutAttempt active = attempt("attempt-1", CheckoutAttemptStatus.OPEN);

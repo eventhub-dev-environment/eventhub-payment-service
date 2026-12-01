@@ -48,7 +48,18 @@ public class CheckoutAttemptService implements ProcessStripeCheckoutSessionUpdat
         }
         Optional<CheckoutAttempt> activeAttempt = repository.findActiveByBookingIdForUpdate(bookingId);
         if (activeAttempt.isPresent()) {
-            return activeAttempt.get();
+            CheckoutAttempt attempt = activeAttempt.get();
+            if (attempt.getStatus() == CheckoutAttemptStatus.CREATING
+                    && (attempt.getStripeSessionId() == null || attempt.getStripeSessionId().isBlank())) {
+                attempt.setAmountMinor(amountMinor);
+                attempt.setCurrency(currency);
+                attempt.setSuccessUrl(successUrl);
+                attempt.setCancelUrl(cancelUrl);
+                attempt.setBookingExpiresAt(bookingExpiresAt);
+                attempt.setUpdatedAt(LocalDateTime.now());
+                return repository.save(attempt);
+            }
+            return attempt;
         }
         LocalDateTime now = LocalDateTime.now();
         return repository.save(CheckoutAttempt.builder()

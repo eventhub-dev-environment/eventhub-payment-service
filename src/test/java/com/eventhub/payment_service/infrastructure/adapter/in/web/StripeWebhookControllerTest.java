@@ -35,7 +35,7 @@ class StripeWebhookControllerTest {
         ProcessWebhookUseCase processWebhook = mock(ProcessWebhookUseCase.class);
         String body = """
                 {"id":"evt_123","type":"payment_intent.succeeded","data":{"object":{
-                  "id":"pi_123","object":"payment_intent","amount_received":125000,
+                  "id":"pi_123","object":"payment_intent","amount_received":12500000,
                   "currency":"cop","metadata":{"bookingId":"booking-123","attemptId":"attempt-123"}}}}
                 """;
 
@@ -47,7 +47,7 @@ class StripeWebhookControllerTest {
                 eq("pi_123"),
                 eq("evt_123"),
                 eq(PaymentProvider.STRIPE),
-                eq(new BigDecimal("125000")),
+                eq(new BigDecimal("125000.00")),
                 eq("COP"),
                 eq(PaymentStatus.APPROVED),
                 any(String.class));
@@ -58,7 +58,7 @@ class StripeWebhookControllerTest {
         ProcessWebhookUseCase processWebhook = mock(ProcessWebhookUseCase.class);
         String body = """
                 {"id":"evt_456","type":"payment_intent.payment_failed","data":{"object":{
-                  "id":"pi_456","object":"payment_intent","amount":125000,
+                  "id":"pi_456","object":"payment_intent","amount":12500000,
                   "currency":"cop","metadata":{"bookingId":"booking-456","attemptId":"attempt-456"}}}}
                 """;
 
@@ -70,7 +70,7 @@ class StripeWebhookControllerTest {
                 eq("pi_456"),
                 eq("evt_456"),
                 eq(PaymentProvider.STRIPE),
-                eq(new BigDecimal("125000")),
+                eq(new BigDecimal("125000.00")),
                 eq("COP"),
                 eq(PaymentStatus.REJECTED),
                 any(String.class));
@@ -130,7 +130,7 @@ class StripeWebhookControllerTest {
         String body = """
                 {"id":"evt_completed","type":"checkout.session.completed","data":{"object":{
                   "id":"cs_456","object":"checkout.session","payment_status":"paid",
-                  "payment_intent":"pi_456","amount_total":125000,"currency":"cop",
+                  "payment_intent":"pi_456","amount_total":12500000,"currency":"cop",
                   "metadata":{"bookingId":"booking-456","attemptId":"attempt-456"}}}}
                 """;
 
@@ -145,7 +145,7 @@ class StripeWebhookControllerTest {
                 eq("pi_456"),
                 eq("evt_completed"),
                 eq(PaymentProvider.STRIPE),
-                eq(new BigDecimal("125000")),
+                eq(new BigDecimal("125000.00")),
                 eq("COP"),
                 eq(PaymentStatus.APPROVED),
                 any(String.class));
@@ -159,7 +159,7 @@ class StripeWebhookControllerTest {
         String body = """
                 {"id":"evt_async_paid","type":"checkout.session.async_payment_succeeded","data":{"object":{
                   "id":"cs_async","object":"checkout.session","payment_status":"paid",
-                  "payment_intent":"pi_async","amount_total":4250,"currency":"cop",
+                  "payment_intent":"pi_async","amount_total":425000,"currency":"cop",
                   "metadata":{"bookingId":"booking-async","attemptId":"attempt-async"}}}}
                 """;
 
@@ -172,7 +172,7 @@ class StripeWebhookControllerTest {
                 eq("pi_async"),
                 eq("evt_async_paid"),
                 eq(PaymentProvider.STRIPE),
-                eq(new BigDecimal("4250")),
+                eq(new BigDecimal("4250.00")),
                 eq("COP"),
                 eq(PaymentStatus.APPROVED),
                 any(String.class));

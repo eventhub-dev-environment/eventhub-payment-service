@@ -58,8 +58,8 @@ public class StripeCheckoutAdapter implements StripeCheckoutPort {
             }
             return map(session);
         } catch (StripeException exception) {
-            log.error("Stripe no pudo crear Checkout Session para bookingId={}, attemptId={}, requestId={}",
-                    attempt.getBookingId(), attempt.getId(), exception.getRequestId());
+            log.error("Stripe no pudo crear Checkout Session para bookingId={}, attemptId={}, requestId={}, reason={}",
+                    attempt.getBookingId(), attempt.getId(), exception.getRequestId(), exception.getMessage());
             throw new StripeCheckoutException("No se pudo iniciar el pago con Stripe", exception);
         }
     }
